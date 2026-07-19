@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Monitor de Servicios</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg-dark: #0b1120;
+      --card-bg: #1e293b;
+      --card-border: #334155;
+      --text-primary: #ffffff;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+      --accent: #7dd3fc;
+      --accent-bright: #38bdf8;
+    }
+
+    body { 
+      background-color: var(--bg-dark); 
+      color: var(--text-primary); 
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+
+    .navbar-monitor { 
+      background-color: var(--card-bg); 
+      border-bottom: 3px solid var(--accent-bright); 
+    }
+
+    .card-monitor {
+      background-color: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      height: 100%;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .card-monitor:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+    }
+
+    .card-monitor .card-header {
+      background-color: transparent;
+      border-bottom: 1px solid var(--card-border);
+      font-weight: 700;
+      color: var(--accent);
+      font-size: 1.05rem;
+      letter-spacing: 0.3px;
+    }
+
+    .progress { 
+      background-color: var(--card-border); 
+      height: 22px; 
+      border-radius: 6px;
+    }
+
+    .dato-grande,
+    .dato-grande span,
+    .dato-grande small,
+    .dato-grande strong,
+    .dato-grande * {
+      color: var(--text-primary) !important;
+      font-size: 2rem;
+      font-weight: 800;
+      text-shadow: 0 0 12px rgba(56, 189, 248, 0.25);
+    }
+    .dato-grande small,
+    .dato-grande .texto-suave {
+      font-size: 1rem !important;
+      font-weight: 400 !important;
+      color: var(--text-secondary) !important;
+      text-shadow: none !important;
+    }
+
+    .texto-suave { 
+      color: var(--text-secondary) !important; 
+      font-size: 0.9rem; 
+      font-weight: 400;
+    }
+    .texto-suave strong,
+    .texto-suave .text-light {
+      color: var(--text-primary) !important;
+      font-weight: 600;
+    }
+
+    #so, #arquitectura, #versionSO,
+    #fecha, #hora,
+    .fs-6 strong {
+      color: var(--text-primary) !important;
+      font-weight: 600;
+    }
+
+    .badge-estado { 
+      font-size: 0.85rem; 
+      font-weight: 600;
+    }
+
+    .table { 
+      color: var(--text-primary); 
+      font-size: 0.95rem;
+    }
+    .table > :not(caption) > * > * { 
+      background-color: transparent; 
+      color: var(--text-primary); 
+      border-color: var(--card-border);
+    }
+    .table thead th {
+      color: var(--accent);
+      font-weight: 700;
+      font-size: 0.9rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      border-bottom: 2px solid #475569;
+    }
+    .table tbody tr:hover {
+      background-color: rgba(56, 189, 248, 0.08);
+    }
+
+    footer { 
+      color: var(--text-muted); 
+      font-size: 0.85rem; 
+      font-weight: 400;
+    }
+
+    .btn-info {
+      background-color: #0ea5e9;
+      border-color: #0ea5e9;
+      color: #ffffff;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+    }
+    .btn-info:hover {
+      background-color: #0284c7;
+      border-color: #0284c7;
+    }
+
+    .badge.bg-success {
+      background-color: #22c55e !important;
+      color: #ffffff;
+      font-weight: 600;
+    }
+    .badge.bg-danger {
+      background-color: #ef4444 !important;
+      color: #ffffff;
+      font-weight: 600;
+    }
+    .badge.bg-warning {
+      background-color: #f59e0b !important;
+      color: #0f172a;
+      font-weight: 700;
+    }
+    .badge.bg-secondary {
+      background-color: #475569 !important;
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+
+    #redIp {
+      color: var(--text-primary) !important;
+      font-weight: 700;
+    }
+
+    strong {
+      color: var(--text-primary);
+    }
+  </style>
+</head>
+<body>
+
+  <nav class="navbar navbar-monitor mb-4">
+    <div class="container-fluid px-4 py-2 d-flex flex-wrap justify-content-between align-items-center">
+      <div>
+        <span class="fs-5 fw-bold" style="color:#ffffff;">🖥️ Monitor de Servicios</span>
+      </div>
+      <div class="d-flex align-items-center gap-3">
+        <span class="texto-suave">Servidor: <strong id="nombreServidor">—</strong></span>
+        <span id="badgeEstado" class="badge bg-secondary badge-estado">Consultando…</span>
+        <button id="btnActualizar" class="btn btn-info btn-sm fw-bold" onclick="cargarTodo()">🔄 Actualizar</button>
+      </div>
+    </div>
+  </nav>
+
+  <div class="container-fluid px-4">
+
+    <div class="row g-3 mb-3">
+      <div class="col-12">
+        <div class="card card-monitor">
+          <div class="card-body d-flex flex-wrap justify-content-between align-items-center py-2">
+            <div>
+              <span class="texto-suave">Sistema Operativo:</span>
+              <strong id="so">—</strong>
+              <span class="texto-suave ms-3">Arquitectura:</span>
+              <strong id="arquitectura">—</strong>
+              <span class="texto-suave ms-3">Versión:</span>
+              <strong id="versionSO">—</strong>
+            </div>
+            <div class="fs-6">
+              📅 <strong id="fecha">—</strong> &nbsp; 🕒 <strong id="hora">—</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="row g-3 mb-3">
+
+      <div class="col-md-6 col-xl-3">
+        <div class="card card-monitor">
+          <div class="card-header">⚙️ CPU</div>
+          <div class="card-body">
+            <div class="dato-grande"><span id="cpuUso">—</span><small class="texto-suave"> %</small></div>
+            <div class="progress mb-3">
+              <div id="cpuBarra" class="progress-bar bg-info" style="width:0%"></div>
+            </div>
+            <div class="texto-suave">Núcleos: <strong id="cpuNucleos">—</strong></div>
+            <div class="texto-suave">Frecuencia: <strong id="cpuFrecuencia">—</strong> GHz</div>
+            <div class="texto-suave">Temperatura: <strong id="cpuTemperatura">—</strong> °C</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-md-6 col-xl-3">
+        <div class="card card-monitor">
+          <div class="card-header">🧠 Memoria RAM</div>
+          <div class="card-body">
+            <div class="dato-grande"><span id="ramPorcentaje">—</span><small class="texto-suave"> %</small></div>
+            <div class="progress mb-3">
+              <div id="ramBarra" class="progress-bar bg-success" style="width:0%"></div>
+            </div>
+            <div class="texto-suave">Total: <strong id="ramTotal">—</strong> GB</div>
+            <div class="texto-suave">Usada: <strong id="ramUsada">—</strong> GB</div>
+            <div class="texto-suave">Disponible: <strong id="ramDisponible">—</strong> GB</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-md-6 col-xl-3">
+        <div class="card card-monitor">
+          <div class="card-header">💾 Disco</div>
+          <div class="card-body">
+            <div class="dato-grande"><span id="discoPorcentaje">—</span><small class="texto-suave"> %</small></div>
+            <div class="progress mb-3">
+              <div id="discoBarra" class="progress-bar bg-warning" style="width:0%"></div>
+            </div>
+            <div class="texto-suave">Unidad: <strong id="discoUnidad">—</strong></div>
+            <div class="texto-suave">Total: <strong id="discoTotal">—</strong> GB</div>
+            <div class="texto-suave">Libre: <strong id="discoLibre">—</strong> GB</div>
+            <div class="texto-suave">Usado: <strong id="discoUsado">—</strong> GB</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-md-6 col-xl-3">
+        <div class="card card-monitor">
+          <div class="card-header">🌐 Red</div>
+          <div class="card-body">
+            <div class="dato-grande fs-4" id="redIp">—</div>
+            <div class="texto-suave mb-2">Interfaz: <strong id="redInterfaz">—</strong>
+              <span id="redEstado" class="badge bg-secondary ms-1">—</span></div>
+            <div class="texto-suave">⬆️ Enviados: <strong id="redEnviados">—</strong></div>
+            <div class="texto-suave">⬇️ Recibidos: <strong id="redRecibidos">—</strong></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="row g-3 mb-4">
+      <div class="col-12">
+        <div class="card card-monitor">
+          <div class="card-header">🛠️ Servicios del Sistema</div>
+          <div class="card-body">
+            <table class="table table-hover align-middle mb-0">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Servicio</th>
+                  <th>Estado</th>
+                  <th>Puerto</th>
+                  <th>Protocolo</th>
+                </tr>
+              </thead>
+              <tbody id="tablaServicios">
+                <tr><td colspan="5" class="text-center texto-suave">Cargando…</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <footer class="text-center pb-3">
+      Examen Segundo Parcial - Grupo #2 
+      · Última actualización: <span id="ultimaActualizacion">—</span>
+    </footer>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

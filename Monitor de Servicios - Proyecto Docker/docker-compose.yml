@@ -1,0 +1,30 @@
+
+services:
+
+  # ---- Servicio 1: API REST ----
+  monitor-api:
+    build: ./MonitorApi
+    container_name: monitor-api
+    ports:
+       - "5000:5000"        
+    networks:
+      - monitor-net
+
+  # ---- Servicio 2: Dashboard Web ----
+  monitor-web:
+    build: ./MonitorWeb
+    container_name: monitor-web
+    ports:
+      - "8081:80"
+    networks:
+      - monitor-net
+    depends_on:
+      - monitor-api
+    volumes:
+      - ./MonitorWeb:/usr/share/nginx/html:ro
+
+# ---- Red Bridge personalizada ----
+networks:
+  monitor-net:
+    name: monitor-net
+    driver: bridge
